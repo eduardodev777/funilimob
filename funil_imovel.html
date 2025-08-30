@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Funil Imóvel Perfeito</title>
+<style>
+:root { --bg:#0a0c0f;--panel:#111418;--muted:#9aa6b2;--text:#eef6f8;--accent:#0066ff;--accent-2:#D4AF37;--card:#0d1316;--glass:rgba(255,255,255,0.05);--radius:16px;--transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);--error:#ff3860; }
+*{box-sizing:border-box;margin:0;padding:0;}
+body{margin:0;background:linear-gradient(135deg,var(--bg) 0%,#07090c 100%);color:var(--text);font-family:'Inter',system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;line-height:1.6;min-height:100vh;padding:20px;}
+.container{max-width:800px;margin:0 auto;}
+.card{background:linear-gradient(135deg,rgba(255,255,255,0.03) 0%,rgba(255,255,255,0.01) 100%);border-radius:var(--radius);padding:32px;border:1px solid rgba(255,255,255,0.05);box-shadow:0 15px 45px rgba(2,6,23,0.5);backdrop-filter:blur(10px);transition:var(--transition);}
+header.top{display:flex;align-items:center;gap:16px;margin-bottom:24px;}
+.brand{width:60px;height:60px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#3385ff);display:grid;place-items:center;font-weight:800;color:white;font-size:24px;box-shadow:0 8px 20px rgba(0,102,255,0.25);}
+.head-meta{display:flex;flex-direction:column;}
+.title{font-size:22px;font-weight:700;background:linear-gradient(135deg,var(--text) 0%,#a8c0d0 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;}
+.subtitle{font-size:14px;color:var(--muted);font-weight:400;}
+.progress-wrap{display:flex;align-items:center;gap:16px;margin:24px 0;}
+.progress-line{height:8px;background:var(--glass);border-radius:999px;flex:1;overflow:hidden;position:relative;}
+.progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .5s cubic-bezier(0.4, 0, 0.2, 1);border-radius:999px;}
+.step-pill{font-size:14px;color:var(--muted);min-width:90px;text-align:right;font-weight:500;}
+.question-area{display:block;padding:20px 4px 12px 4px;transition:var(--transition);}
+.lead{color:var(--muted);font-size:15px;margin-bottom:8px;font-weight:500;}
+.question{font-size:24px;font-weight:700;margin-bottom:20px;line-height:1.2;background:linear-gradient(135deg,var(--text) 0%,#c2d5e2 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.choice{background:linear-gradient(135deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:14px;padding:24px 20px;cursor:pointer;border:1px solid rgba(255,255,255,0.05);display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:flex-start;transition:var(--transition);position:relative;overflow:hidden;}
+.choice::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent-2));opacity:0;transition:var(--transition);}
+.choice:hover{transform:translateY(-5px);box-shadow:0 20px 45px rgba(0,0,0,0.4);border-color:rgba(255,255,255,0.08);}
+.choice:hover::before{opacity:1;}
+.choice.selected{border-color:rgba(212,175,55,0.2);box-shadow:0 15px 40px rgba(212,175,55,0.1);transform:translateY(-5px);background:linear-gradient(135deg,rgba(0,102,255,0.05),rgba(212,175,55,0.03));}
+.choice.selected::before{opacity:1;}
+.choice svg{width:80px;height:80px;flex-shrink:0;transition:var(--transition);}
+.choice:hover svg{transform:scale(1.05);}
+.choice .c-title{font-weight:700;text-align:center;font-size:16px;}
+.choice .c-sub{font-size:14px;color:var(--muted);text-align:center;line-height:1.5;}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:28px;}
+.secondary{background:transparent;border:1px solid rgba(255,255,255,0.08);color:var(--muted);padding:12px 20px;border-radius:12px;cursor:pointer;font-weight:500;transition:var(--transition);}
+.secondary:hover{background:rgba(255,255,255,0.05);color:var(--text);border-color:rgba(255,255,255,0.12);}
+.primary{background:linear-gradient(90deg,var(--accent),#3385ff);color:white;padding:14px 24px;border-radius:12px;border:none;font-weight:600;cursor:pointer;box-shadow:0 10px 30px rgba(0,102,255,0.25);transition:var(--transition);}
+.primary:hover{transform:translateY(-2px);box-shadow:0 12px 35px rgba(0,102,255,0.35);}
+.primary:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;}
+.final-box{display:flex;flex-direction:column;gap:16px;}
+.small{font-size:14px;color:var(--muted);line-height:1.5;}
+.fade-in{animation:fadeIn .5s ease both;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+@media(max-width:880px){.grid{grid-template-columns:repeat(2,1fr);gap:16px;}}
+@media(max-width:640px){.grid{grid-template-columns:1fr;gap:14px;}.card{padding:24px 20px;}.question{font-size:22px;}body{padding:16px;}.brand{width:50px;height:50px;font-size:20px;}.title{font-size:19px;}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card fade-in" id="app">
+    <header class="top">
+      <div class="brand">F</div>
+      <div class="head-meta">
+        <div class="title">Funil Imóvel Perfeito</div>
+        <div class="subtitle">Quiz rápido para achar oportunidades alinhadas ao seu perfil</div>
+      </div>
+    </header>
+    <div class="progress-wrap">
+      <div class="step-pill" id="stepLabel">Pergunta 1 de 4</div>
+      <div class="progress-line"><div class="progress-bar" id="progressBar"></div></div>
+      <div id="eta" style="min-width:100px;text-align:right;color:var(--muted);font-size:14px"></div>
+    </div>
+    <section class="question-area" id="stage"></section>
+    <div class="actions" id="actions">
+      <button class="secondary" id="backBtn" style="visibility:hidden">Voltar</button>
+      <button class="primary" id="nextBtn" disabled>Continuar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Número do WhatsApp
+const WHATSAPP_NUMBER='5511999999999';
+
+// Perguntas
+const STEPS=[
+  { id:'tipo', lead:'Vamos começar pela base', q:'Qual tipo de imóvel você está procurando?', layout:'cards', options:[
+    { key:'apto', title:'Apartamento', sub:'Praticidade, segurança e baixo custo de manutenção', svg:'apto'},
+    { key:'casa', title:'Casa', sub:'Privacidade, jardim e espaço para família', svg:'casa'},
+    { key:'cobertura', title:'Cobertura', sub:'Vista e exclusividade no topo', svg:'cobertura'}
+  ]},
+  { id:'objetivo', lead:'Entendido — agora uma rápida', q:'Qual seu objetivo principal?', layout:'cards', options:[
+    { key:'morar', title:'Comprar para morar', sub:'Segurança e estabilidade'},
+    { key:'investir', title:'Comprar para investir', sub:'Renda e valorização'},
+    { key:'alugar', title:'Alugar', sub:'Flexibilidade e mobilidade'}
+  ]},
+  { id:'valor', lead:'Quase lá', q:'Qual faixa de preço você tem em mente?', layout:'cards', options:[
+    { key:'ate300', title:'Até R$ 300k', sub:'Opções econômicas e bairros emergentes'},
+    { key:'300-700', title:'R$ 300k–700k', sub:'Boas opções para morar/investir'},
+    { key:'700mais', title:'Acima de R$ 700k', sub:'Imóveis premium e localizações top'}
+  ]},
+  { id:'contato', lead:'Pra finalizar', q:'Perfeito! Encontramos opções para você', layout:'final'}
+];
+
+// Estado
+let currentStep=0;
+let answers={};
+
+// Função render SVG
+function svgIcon(type){
+  if(type==='apto')return'<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="none"><rect x="8" y="10" width="48" height="44" rx="3" stroke="#9fbbe8" stroke-width="2" fill="rgba(45,125,255,0.06)"/><rect x="14" y="16" width="10" height="8" rx="1" fill="#9fbbe8"/><rect x="28" y="16" width="10" height="8" rx="1" fill="#9fbbe8"/><rect x="42" y="16" width="6" height="8" rx="1" fill="#9fbbe8"/><rect x="14" y="30" width="10" height="8" rx="1" fill="#9fbbe8"/><rect x="28" y="30" width="10" height="8" rx="1" fill="#9fbbe8"/><rect x="42" y="30" width="6" height="8" rx="1" fill="#9fbbe8"/></svg>';
+  if(type==='casa')return'<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="none"><path d="M8 28 L32 10 L56 28" stroke="#9fbbe8" stroke-width="2" fill="none"/><rect x="14" y="28" width="36" height="26" rx="2" stroke="#9fbbe8" stroke-width="2" fill="rgba(45,125,255,0.04)"/><rect x="20" y="36" width="10" height="12" rx="1" fill="#9fbbe8"/></svg>';
+  if(type==='cobertura')return'<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="none"><rect x="12" y="18" width="40" height="38" rx="2" stroke="#9fbbe8" stroke-width="2" fill="rgba(45,125,255,0.06)"/><rect x="16" y="22" width="8" height="6" rx="1" fill="#9fbbe8"/><rect x="26" y="22" width="8" height="6" rx="1" fill="#9fbbe8"/><rect x="36" y="22" width="8" height="6" rx="1" fill="#9fbbe8"/><path d="M12 18 L32 6 L52 18" stroke="#9fbbe8" stroke-width="2" fill="none"/></svg>';
+  return'';
+}
+
+// Render function
+function render(){
+  const stage=document.getElementById('stage');
+  const step=STEPS[currentStep];
+  document.getElementById('stepLabel').textContent=`Pergunta ${currentStep+1} de ${STEPS.length}`;
+  document.getElementById('progressBar').style.width=`${((currentStep)/(STEPS.length-1))*100}%`;
+  document.getElementById('eta').textContent='';
+  stage.innerHTML='';
+
+  const lead=document.createElement('div'); lead.className='lead'; lead.textContent=step.lead; stage.appendChild(lead);
+  const question=document.createElement('div'); question.className='question'; question.innerHTML=step.q; stage.appendChild(question);
+
+  if(step.layout==='cards'){
+    const grid=document.createElement('div'); grid.className='grid';
+    step.options.forEach(option=>{
+      const choice=document.createElement('div'); choice.className='choice fade-in';
+      if(answers[step.id]===option.key) choice.classList.add('selected');
+      choice.innerHTML=`<div style="width:100%;display:flex;align-items:center;justify-content:center">${svgIcon(option.svg||'')}</div><div class="c-title">${option.title}</div><div class="c-sub">${option.sub||''}</div>`;
+      choice.addEventListener('click',()=>{
+        grid.querySelectorAll('.choice').forEach(c=>c.classList.remove('selected'));
+        choice.classList.add('selected');
+        answers[step.id]=option.key;
+        document.getElementById('nextBtn').disabled=false;
+      });
+      grid.appendChild(choice);
+    });
+    stage.appendChild(grid);
+    document.getElementById('nextBtn').disabled=!answers[step.id];
+  } else if(step.layout==='final'){
+    const mapLabel=(stepId,key)=>{const step=STEPS.find(s=>s.id===stepId);if(!step)return key;const option=step.options.find(o=>o.key===key);return option?option.title:key;};
+    const tipoText=mapLabel('tipo',answers.tipo||''); const objText=mapLabel('objetivo',answers.objetivo||''); const valText=mapLabel('valor',answers.valor||'');
+    
+    const result=document.createElement('div'); result.className='final-box fade-in';
+    result.innerHTML=`
+      <p style="margin-top:6px">${tipoText} • ${objText} • ${valText}</p>
+      <p class="small" style="margin-top:10px;color:var(--muted)">
+        Clique no botão abaixo para entrar em contato com nosso representante mais próximo pelo WhatsApp.
+      </p>
+    `;
+    stage.appendChild(result);
+    
+    const actionButton=document.createElement('button'); actionButton.className='primary';
+    actionButton.textContent='Falar com um representante';
+    actionButton.style.marginTop='20px'; actionButton.style.width='100%';
+    actionButton.addEventListener('click',()=>{
+      const message=encodeURIComponent(`Olá, gostaria de mais informações sobre imóveis. Interesse: ${tipoText} - ${objText} - ${valText}`);
+      window.location.href=`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
+    });
+    stage.appendChild(actionButton);
+
+    document.getElementById('nextBtn').style.display='none';
+    document.getElementById('backBtn').style.display='none';
+  }
+}
+
+// Próximo
+function next(){
+  const step=STEPS[currentStep];
+  if(step.layout==='cards' && !answers[step.id]) return;
+  currentStep=Math.min(currentStep+1,STEPS.length-1);
+  document.getElementById('nextBtn').textContent='Continuar';
+  document.getElementById('backBtn').style.visibility=currentStep>0?'visible':'hidden';
+  const stage=document.getElementById('stage');
+  stage.classList.remove('fade-in'); void stage.offsetWidth; stage.classList.add('fade-in');
+  render();
+}
+
+// Voltar
+function back(){
+  if(currentStep===0) return;
+  currentStep=Math.max(0,currentStep-1);
+  document.getElementById('nextBtn').textContent='Continuar';
+  document.getElementById('backBtn').style.visibility=currentStep>0?'visible':'hidden';
+  const stage=document.getElementById('stage');
+  stage.classList.remove('fade-in'); void stage.offsetWidth; stage.classList.add('fade-in');
+  render();
+}
+
+// Inicialização
+document.getElementById('backBtn').addEventListener('click',back);
+document.getElementById('nextBtn').addEventListener('click',next);
+const savedAnswers=JSON.parse(localStorage.getItem('fincher_answers')||'{}');
+if(savedAnswers&&Object.keys(savedAnswers).length>0) answers=savedAnswers;
+render();
+</script>
+</body>
+</html>
